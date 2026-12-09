@@ -145,7 +145,10 @@ add(box(0.5, 0.9, 0.08), 0x7b8794, tower, [0, 0.75, 0.55], [0, 0, 0], { outline:
 const top = new THREE.Group(); top.position.set(0, 10.6, 0); world.add(top);
 const nac = part("nacelle", top);
 const cover = add(box(1.5, 1.35, 3.6), 0xe3e8ee, nac, [0, 0.5, -0.45], [0, 0, 0], { transparent: true, opacity: 1 });
-add(box(1.52, 0.16, 3.62), 0x3fa7d6, nac, [0, 0.86, -0.45]);
+const stripe = add(box(1.52, 0.16, 3.62), 0x3fa7d6, nac, [0, 0.86, -0.45], [0, 0, 0], { transparent: true, opacity: 0.55, depthWrite: false, outline: false });
+// Nasel kapağı cam gibi: içindeki mil, dişli kutusu ve jeneratör her açıdan görünür
+cover.material.opacity = 0.26; cover.material.depthWrite = false; cover.children[0].visible = false; cover.castShadow = false; cover.renderOrder = 2; stripe.renderOrder = 3;
+cover.add(new THREE.LineSegments(new THREE.EdgesGeometry(cover.geometry), new THREE.LineBasicMaterial({ color: 0x1b2230 })));
 const shaft = part("shaft", top); add(cyl(0.15, 0.15, 1.3, 18), 0x5c6b7a, shaft, [0, 0.5, 0.85], [X, 0, 0]);
 add(new THREE.TorusGeometry(0.24, 0.09, 10, 24), 0xe4572e, shaft, [0, 0.5, 0.75]); add(box(0.7, 0.32, 0.4), 0xf4b942, shaft, [0, 0.1, 0.75]);
 const gb = part("gearbox", top); add(cyl(0.5, 0.5, 0.85, 32), 0x3fa7d6, gb, [0, 0.5, 0.0], [X, 0, 0]);
@@ -244,7 +247,8 @@ canvas.addEventListener("pointerup", (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects([...allObjs, G.tower], true).filter((h) => !(h.object === cover && cover.material.opacity < 0.5));
+  let hits = ray.intersectObjects([...allObjs, G.tower], true).filter((h) => h.object.isMesh);
+  const behind = hits.filter((h) => h.object !== cover && h.object !== stripe); if (hits.length && (hits[0].object === cover || hits[0].object === stripe) && behind.some((h) => { let o = h.object; while (o && !o.userData.part) o = o.parent; return o && inner.includes(o.userData.part); })) hits = behind;
   for (const h of hits) { let o = h.object; while (o && !o.userData.part) o = o.parent; if (o) { select(o.userData.part); return; } }
 });
 // --- döngü ---
@@ -256,8 +260,6 @@ const ease = (t) => t * t * (3 - 2 * t); const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   stepUnits(dt);
-  const open = sel && inner.includes(sel) && state.nacelle.goal === 0 && state[sel].goal === 0;
-  cover.material.opacity += ((open ? 0.22 : 1) - cover.material.opacity) * Math.min(1, dt * 6); cover.children[0].visible = cover.material.opacity > 0.6; cover.material.depthWrite = cover.material.opacity > 0.9;
   if (spin && !reduce) rotor.rotation.z -= dt * 0.9;
   if (camGoal.pos) { const k = Math.min(1, dt * 3); camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.tgt, k); if (camera.position.distanceTo(camGoal.pos) < 0.05) camGoal.pos = null; }
   controls.update(); renderer.render(scene, camera);

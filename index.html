@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rüzgâr Türbini 3B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: oyun gibi ama doğru; sınıfta QR ile açılan kısa bir inceleme
+   IDEA: masaüstündeki oyuncak maket; parçaları elle sökülen bir yapboz
+   PICTURE: ekranın tamamı 3B ada ve türbin, arayüz kenarlarda yüzer
+   COLOUR: gökyüzü mavisi zemin, çimen yeşili ada, uyarı turuncusu vurgu
+   TYPE / LAYOUT: Nunito; üstte başlık, altta parça şeridi ve bilgi kartı */
+:root{color-scheme:light dark;--ink:light-dark(#1b2230,#eef2f8);--card:light-dark(rgba(255,255,255,.94),rgba(20,26,38,.92));--mut:light-dark(#566173,#a9b4c6);--line:light-dark(#dbe2ec,#2d3748);--acc:#e8590c;--chip:light-dark(#ffffff,#1d2636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(#5aa9e6 0%,#a9d6f5 55%,#e8f4fc 100%)}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.top{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px max(14px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 6px 20px rgba(10,30,60,.18)}
+.brand h1{margin:0;font-size:clamp(18px,4.6vw,24px);line-height:1.1;font-weight:900}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+button{font:800 14px Nunito,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;box-shadow:0 4px 12px rgba(10,30,60,.14)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 0 max(10px,env(safe-area-inset-bottom));pointer-events:none}
+.bottom>*{pointer-events:auto}
+.info{margin:0 auto 10px;width:min(560px,calc(100% - 24px));background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(10,30,60,.22);border-top:5px solid var(--acc)}
+.info h2{margin:0;font-size:20px;line-height:1.15;font-weight:900}
+.info .what{margin:6px 0 0}
+.info .fault{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.info .fault b{color:var(--acc)}
+.info .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.info .hint{font-size:14px;color:var(--mut);margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;scroll-snap-align:start;border-radius:999px;font-size:14px}
+.chips button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;margin-right:6px}
+dialog{border:0;border-radius:18px;max-width:min(620px,92vw);background:var(--card);color:var(--ink);padding:18px 20px}
+dialog::backdrop{background:rgba(10,20,40,.45)}
+dialog h3{margin:0 0 8px;font-size:20px}
+dialog ol{padding-left:22px;margin:0;font-size:14px}
+dialog li{margin:6px 0;overflow-wrap:anywhere}
+.load{position:fixed;inset:0;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+@media(max-width:600px){.tools button{padding:0 11px;font-size:13px}.brand p{display:none}.info h2{font-size:18px}.info{padding:12px 14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Üç boyutlu rüzgâr türbini sahnesi"></canvas>
+<div class="load" id="load">3B dünya yükleniyor…</div>
+<header class="top">
+  <div class="brand"><h1>Rüzgâr Türbini 3B</h1><p>Parmağınla döndür, parçaya dokun, sök ve incele</p></div>
+  <div class="tools">
+    <button id="spin" class="on" aria-pressed="true">Pervane dönsün</button>
+    <button id="all">Hepsini sök</button>
+    <button id="src">Kaynaklar</button>
+  </div>
+</header>
+<section class="bottom">
+  <div class="info" id="info" aria-live="polite">
+    <p class="hint">Aşağıdan bir parça seç ya da türbinde bir parçaya dokun. İki parmakla yakınlaştırabilirsin.</p>
+  </div>
+  <nav class="chips" id="chips" aria-label="Parçalar"></nav>
+</section>
+<dialog id="dlg">
+  <h3>Kaynaklar</h3>
+  <ol>
+    <li value="1">U.S. Department of Energy, Wind Energy Technologies Office. Explore a Wind Turbine – Text Version. energy.gov/eere/wind/inside-wind-turbine-0</li>
+    <li value="3">ABB (2011). Technical Application Papers No. 13: Wind power plants (1SDC007112G0201).</li>
+    <li value="4">Nejad, A. R., Keller, J., Guo, Y. vd. (2022). Wind turbine drivetrains: state-of-the-art technologies and future development trends. Wind Energy Science, 7, 387–411.</li>
+    <li value="5">Mishnaevsky, L. Jr. vd. (2017). Materials for wind turbine blades: An overview. Materials, 10(11), 1285.</li>
+    <li value="7">NREL (2015). 2014 Wind turbine gearbox damage distribution based on the NREL Gearbox Reliability Database.</li>
+    <li value="8">Tchakoua, P. vd. (2014). Wind turbine condition monitoring: State-of-the-art review, new trends, and future challenges. Energies, 7(4), 2595–2630.</li>
+    <li value="10">Mishnaevsky, L. Jr. (2022). Root causes and mechanisms of failure of wind turbine blades: Overview. Materials, 15(9), 2959.</li>
+  </ol>
+  <p style="font-size:13px;color:var(--mut);margin:12px 0 0">Numaralar sunumdaki kaynakçayla aynıdır. Model temsilidir, gerçek ölçekte değildir.</p>
+  <div style="margin-top:12px;text-align:right"><button id="close">Kapat</button></div>
+</dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+{
+const PARTS = [
+  { id:"blades", name:"Kanatlar", what:"Rüzgârdaki aerodinamik kuvvetle rotoru döndürür [1]. Kabuk, kiriş başlıkları ve yıldırım koruma sistemi içerir [5].", fault:"Çatlak, delaminasyon, hücum kenarı erozyonu; erozyon yıllık üretimi %5 ve üzeri düşürebilir [10]." },
+  { id:"hub", name:"Rotor göbeği", what:"Kanatlar ve göbek birlikte rotoru oluşturur [1]. Burun konisi göbeği örter.", fault:"Cıvata bağlantıları ve kanat bağlantıları düzenli kontrol edilir." },
+  { id:"pitch", name:"Pitch (hatve) rulmanları", what:"Kanat açısını değiştirerek rotor hızını kontrol eder [1].", fault:"Rulman hasarı kanadın açı ayarını bozar." },
+  { id:"shaft", name:"Ana mil ve ana rulman", what:"Rotorun yavaş (8–20 dev/dk), yüksek torklu dönüşünü taşır [1].", fault:"Ana rulmanlarda 20 yılda %30'a varan arıza oranları bildirilmiştir [4]." },
+  { id:"gearbox", name:"Dişli kutusu", what:"Rotor devrini jeneratörün ihtiyacına yükseltir; gezegen ve paralel eksenli kademelerden oluşur [3].", fault:"Hasarların %64'ü rulmanlarda, %25'i dişlilerde görülür [7]." },
+  { id:"brake", name:"Yüksek hız mili ve fren", what:"Dişli kutusundan çıkan hızlı dönüşle jeneratörü döndürür; fren naseldedir [1].", fault:"Titreşim ve sıcaklık izlenerek erken uyarı alınır [8]." },
+  { id:"generator", name:"Jeneratör", what:"Bakır sargılar manyetik alanda dönerek elektrik üretir [1]. Çıkış alçak gerilimdir (≤690 V) [3].", fault:"Rotor çubuğu kırılması, rulman arızası, gevşek bağlantılar; ısınma termografiyle görülür [8]." },
+  { id:"nacelle", name:"Nasel (gövde)", what:"Kulenin üstünde durur; dişli kutusu, miller, jeneratör ve freni barındırır [1].", fault:"Sökünce içindeki parçalar görünür." },
+  { id:"tower", name:"Kule", what:"Çelik borudan yapılır ve türbinin bütün yapısını taşır [1].", fault:"Yapısal kontroller ve bağlantı cıvataları izlenir." },
+  { id:"converter", name:"Konvertör ve kontrol", what:"Akımı şebeke frekansında alternatif akıma çevirir [3]; kontrolcü türbinin sinir sistemidir [1].", fault:"Gevşek veya kötü elektrik bağlantıları ısınmayla fark edilir [8]." },
+  { id:"transformer", name:"Transformatör", what:"Jeneratörün alçak gerilimini orta gerilime yükseltir; naselde veya kule dibinde olur [3].", fault:"Sıcaklık ve bağlantılar düzenli izlenir [8]." },
+];
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe6f7, 45, 110);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 2.5; controls.maxDistance = 45; controls.enablePan = false;
+scene.add(new THREE.HemisphereLight(0xdff0ff, 0x6b8a4a, 1.6));
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sun.position.set(14, 24, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 }); scene.add(sun);
+const grad = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+const OUT = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { t: { value: 0.035 } },
+  vertexShader: "uniform float t; void main(){ vec3 p = position + normal * t; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0); }",
+  fragmentShader: "void main(){ gl_FragColor = vec4(0.09,0.1,0.14,1.0); }" });
+const mat = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: grad, ...o });
+function add(geo, color, parent, pos = [0, 0, 0], rot = [0, 0, 0], o = {}) {
+  const m = new THREE.Mesh(geo, mat(color, o)); m.position.set(...pos); m.rotation.set(...rot); m.castShadow = m.receiveShadow = true;
+  if (o.outline !== false) { const ol = new THREE.Mesh(geo, OUT); ol.raycast = () => {}; ol.userData.outline = true; m.add(ol); }
+  parent.add(m); return m;
+}
+const cyl = (r1, r2, h, s = 28) => new THREE.CylinderGeometry(r1, r2, h, s);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const X = Math.PI / 2;
+// --- ada ---
+const world = new THREE.Group(); scene.add(world);
+add(cyl(15, 15, 0.6, 64), 0x7cc36a, world, [0, -0.3, 0], [0, 0, 0], { outline: false }).castShadow = false;
+add(cyl(15, 12.5, 3, 64), 0x9a6b45, world, [0, -2.1, 0], [0, 0, 0], { outline: false });
+for (const [x, z, s] of [[-8, -6, 1], [-10, 3, 0.8], [7, -9, 1.1], [11, 3, 0.9], [-12, -1, 0.7], [3, -12, 0.8], [-3, -11, 0.7]]) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); world.add(t);
+  add(cyl(0.18, 0.24, 1.4, 10), 0x8a5a36, t, [0, 0.7, 0]); add(new THREE.SphereGeometry(1.1, 14, 10), 0x4f9d4a, t, [0, 2.1, 0]);
+}
+for (const [x, y, z, s] of [[-14, 16, -18, 1.4], [12, 19, -22, 1.1], [20, 13, 4, 1]]) {
+  const c = new THREE.Group(); c.position.set(x, y, z); c.scale.setScalar(s); scene.add(c);
+  for (const [dx, dy, r] of [[0, 0, 1.6], [1.6, 0.3, 1.3], [-1.5, 0.2, 1.2], [0.6, 0.9, 1.1]]) add(new THREE.SphereGeometry(r, 14, 10), 0xffffff, c, [dx, dy, 0], [0, 0, 0], { outline: false });
+}
+// --- türbin ---
+const G = {}; const part = (id, parent) => { const g = new THREE.Group(); g.userData.part = id; parent.add(g); G[id] = g; return g; };
+const tower = part("tower", world);
+add(cyl(1.1, 1.2, 0.3), 0xc9d1db, tower, [0, 0.15, 0]); add(cyl(0.34, 0.6, 10.2), 0xeef1f5, tower, [0, 5.25, 0]);
+add(box(0.5, 0.9, 0.08), 0x7b8794, tower, [0, 0.75, 0.55], [0, 0, 0], { outline: false });
+const top = new THREE.Group(); top.position.set(0, 10.6, 0); world.add(top);
+const nac = part("nacelle", top);
+const cover = add(box(1.5, 1.35, 3.6), 0xe3e8ee, nac, [0, 0.5, -0.45], [0, 0, 0], { transparent: true, opacity: 1 });
+add(box(1.52, 0.16, 3.62), 0x3fa7d6, nac, [0, 0.86, -0.45]);
+const shaft = part("shaft", top); add(cyl(0.15, 0.15, 1.3, 18), 0x5c6b7a, shaft, [0, 0.5, 0.85], [X, 0, 0]);
+add(new THREE.TorusGeometry(0.24, 0.09, 10, 24), 0xe4572e, shaft, [0, 0.5, 0.75]); add(box(0.7, 0.32, 0.4), 0xf4b942, shaft, [0, 0.1, 0.75]);
+const gb = part("gearbox", top); add(cyl(0.5, 0.5, 0.85, 32), 0x3fa7d6, gb, [0, 0.5, 0.0], [X, 0, 0]);
+for (const z of [-0.3, 0.3]) add(new THREE.TorusGeometry(0.5, 0.05, 8, 32), 0xf4b942, gb, [0, 0.5, z]);
+add(box(1.1, 0.12, 1.0), 0x7b8794, gb, [0, -0.05, 0]);
+const br = part("brake", top); add(cyl(0.07, 0.07, 0.75, 14), 0x9b59b6, br, [0, 0.5, -0.75], [X, 0, 0]); add(cyl(0.3, 0.3, 0.06, 28), 0xb8a1d9, br, [0, 0.5, -0.62], [X, 0, 0]);
+const gen = part("generator", top); add(cyl(0.45, 0.45, 0.95, 32), 0x7b8794, gen, [0, 0.5, -1.45], [X, 0, 0]);
+for (const z of [-1.75, -1.45, -1.15]) add(new THREE.TorusGeometry(0.46, 0.05, 8, 32), 0xd98324, gen, [0, 0.5, z]);
+const rotor = new THREE.Group(); rotor.position.set(0, 0.5, 1.55); top.add(rotor);
+const hub = part("hub", rotor); add(new THREE.SphereGeometry(0.5, 24, 16), 0xcfd6df, hub, [0, 0, 0.15], [0, 0, 0]).scale.set(1, 1, 1.35); add(new THREE.SphereGeometry(0.1, 12, 8), 0xe8590c, hub, [0, 0, 0.82]);
+const pitch = part("pitch", rotor); const blades = part("blades", rotor);
+const bs = new THREE.Shape(); [[-0.16, 0.5], [-0.25, 0.85], [-0.24, 1.5], [-0.15, 3.6], [-0.05, 5.5], [0, 5.7], [0.05, 5.5], [0.1, 3.6], [0.16, 1.5], [0.17, 0.85], [0.14, 0.5]].forEach((p, i) => (i ? bs.lineTo(...p) : bs.moveTo(...p)));
+const bGeo = new THREE.ExtrudeGeometry(bs, { depth: 0.09, bevelEnabled: false }); bGeo.translate(0, 0, -0.045); bGeo.computeVertexNormals();
+const bladeArms = [], pitchArms = [];
+for (let i = 0; i < 3; i++) {
+  const a = (i * Math.PI * 2) / 3;
+  const ba = new THREE.Group(); ba.rotation.z = a; blades.add(ba); add(bGeo, 0xf7f9fb, ba, [0, 0, 0]); add(box(0.32, 0.12, 0.12), 0xe4572e, ba, [0, 4.6, 0.02], [0, 0, 0], { outline: false }); bladeArms.push(ba);
+  const pa = new THREE.Group(); pa.rotation.z = a; pitch.add(pa); add(new THREE.TorusGeometry(0.23, 0.07, 10, 24), 0x17a2b8, pa, [0, 0.52, 0], [X, 0, 0]); pitchArms.push(pa);
+}
+const conv = part("converter", world); add(box(1.0, 1.7, 0.6), 0xe9edf2, conv, [2.0, 0.85, 1.3]); add(box(0.6, 0.4, 0.02), 0x1f3a56, conv, [2.0, 1.2, 1.61], [0, 0, 0], { outline: false }); add(box(0.16, 0.16, 0.02), 0xf4c20d, conv, [2.3, 0.6, 1.61], [0, 0, 0], { outline: false });
+const trf = part("transformer", world); add(box(1.3, 1.2, 1.0), 0x7b8794, trf, [3.4, 0.6, -0.8]);
+for (let i = 0; i < 5; i++) add(box(0.05, 0.95, 1.15), 0x5c6b7a, trf, [2.95 + i * 0.22, 0.55, -0.8], [0, 0, 0], { outline: false });
+for (let i = 0; i < 3; i++) add(cyl(0.07, 0.1, 0.45, 10), 0xf7f9fb, trf, [3.05 + i * 0.35, 1.42, -0.8]);
+// --- söküm alanı: sökülen parçalar yere dizilir ---
+add(box(14, 0.04, 5.8), 0xd9cfb8, world, [0, 0.02, 9.9], [0, 0, 0], { outline: false }).castShadow = false;
+for (const x of [-7, 7]) add(box(0.08, 0.06, 5.8), 0xe8590c, world, [x, 0.04, 9.9], [0, 0, 0], { outline: false });
+for (const z of [7, 12.8]) add(box(14.08, 0.06, 0.08), 0xe8590c, world, [0, 0.04, z], [0, 0, 0], { outline: false });
+const basis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)));
+const FLAT_BLADE = basis([0, 0, 1], [1, 0, 0], [0, 1, 0]), NOSE_UP = basis([1, 0, 0], [0, 0, -1], [0, 1, 0]), YAW90 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), ID = new THREE.Quaternion();
+const UNITS = {}, allObjs = [];
+function unit(id, obj, slot, q) {
+  obj.userData.part = id; const par = obj.parent, p0 = obj.position.clone(), q0 = obj.quaternion.clone();
+  par.remove(obj); obj.position.set(0, 0, 0); obj.quaternion.copy(q); obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3());
+  obj.position.copy(p0); obj.quaternion.copy(q0); par.add(obj);
+  (UNITS[id] ||= []).push({ obj, home: par, hp: p0, hq: q0, sp: new THREE.Vector3(slot[0] - c.x, -b.min.y + 0.05, slot[1] - c.z), sq: q.clone(), slot: new THREE.Vector3(slot[0], 0.5, slot[1]), size: b.getSize(new THREE.Vector3()).length(), t: 0, attached: true });
+  allObjs.push(obj);
+}
+bladeArms.forEach((ba, i) => unit("blades", ba, [-3.6, 12.1 - i * 0.75], FLAT_BLADE));
+unit("hub", G.hub, [1.0, 11.4], NOSE_UP); unit("pitch", G.pitch, [3.2, 11.4], NOSE_UP);
+unit("nacelle", G.nacelle, [-4.7, 8.6], YAW90); unit("shaft", G.shaft, [-2.0, 8.6], ID); unit("gearbox", G.gearbox, [-0.4, 8.6], ID);
+unit("brake", G.brake, [1.0, 8.6], ID); unit("generator", G.generator, [2.4, 8.6], ID); unit("converter", G.converter, [4.1, 8.6], ID); unit("transformer", G.transformer, [5.8, 8.6], ID);
+const state = {}; for (const p of PARTS) state[p.id] = { goal: 0 };
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+function stepUnits(dt) {
+  for (const id in UNITS) for (const u of UNITS[id]) {
+    const g = state[id].goal; if (u.t === g && (g === 0) === u.attached) continue;
+    u.t += Math.sign(g - u.t) * Math.min(Math.abs(g - u.t), dt * (reduce ? 10 : 0.8));
+    if (u.t <= 0) { u.home.add(u.obj); u.obj.position.copy(u.hp); u.obj.quaternion.copy(u.hq); u.attached = true; continue; }
+    u.home.updateWorldMatrix(true, false); _m.compose(u.hp, u.hq, ONE).premultiply(u.home.matrixWorld); _m.decompose(_p, _q, _s);
+    if (u.attached) { world.add(u.obj); u.attached = false; }
+    const e = ease(u.t); u.obj.position.lerpVectors(_p, u.sp, e); u.obj.position.y += Math.sin(Math.PI * e) * 2.4; u.obj.quaternion.slerpQuaternions(_q, u.sq, e);
+  }
+}
+// --- seçim ---
+let sel = null;
+const info = document.getElementById("info"), chips = document.getElementById("chips");
+chips.innerHTML = PARTS.map((p, i) => `<button data-id="${p.id}"><span class="n">${i + 1}</span>${p.name}</button>`).join("");
+function setGlow(id, on) { (UNITS[id] ? UNITS[id].map((u) => u.obj) : [G[id]]).forEach((g) => g.traverse((o) => { if (o.isMesh && !o.userData.outline && o.material.emissive) o.material.emissive.setHex(on ? 0x6a2a00 : 0x000000); })); }
+const camGoal = { pos: null, tgt: null };
+const inner = ["shaft", "gearbox", "brake", "generator"];
+function focus(id) {
+  let c, sz;
+  if (state[id].goal && UNITS[id]) { c = new THREE.Vector3(); UNITS[id].forEach((u) => c.add(u.slot)); c.divideScalar(UNITS[id].length); sz = Math.max(...UNITS[id].map((u) => u.size)); }
+  else { const b = new THREE.Box3();
+    if (UNITS[id]) for (const u of UNITS[id]) { const sp = u.obj.position.clone(), sq = u.obj.quaternion.clone(), par = u.obj.parent;
+      if (!u.attached) { u.home.updateWorldMatrix(true, false); _m.compose(u.hp, u.hq, ONE).premultiply(u.home.matrixWorld); _m.decompose(u.obj.position, u.obj.quaternion, _s); }
+      u.obj.updateMatrixWorld(true); b.expandByObject(u.obj); u.obj.position.copy(sp); u.obj.quaternion.copy(sq); u.obj.updateMatrixWorld(true); }
+    else b.expandByObject(G[id]);
+    c = b.getCenter(new THREE.Vector3()); sz = b.getSize(new THREE.Vector3()).length(); }
+  const dir = state[id].goal ? new THREE.Vector3(0.25, 0.75, 1).normalize() : inner.includes(id) ? new THREE.Vector3(1, 0.42, 0.3).normalize() : camera.position.clone().sub(controls.target).normalize();
+  const d = Math.min(34, Math.max(6, sz * 1.8 + 3)); const tgt = c.clone().add(new THREE.Vector3(0, -d * 0.16, 0));
+  camGoal.tgt = tgt; camGoal.pos = tgt.clone().add(dir.multiplyScalar(d));
+}
+function select(id) {
+  if (sel) setGlow(sel, false); sel = id; setGlow(id, true);
+  const p = PARTS.find((x) => x.id === id), out = state[id].goal === 1;
+  info.innerHTML = `<h2></h2><p class="what"></p><p class="fault"><b>Arıza ve bakım:</b> <span></span></p><div class="row"><button id="tog" class="on"></button><button id="home">Genel görünüm</button></div>`;
+  info.querySelector("h2").textContent = p.name; info.querySelector(".what").textContent = p.what; info.querySelector(".fault span").textContent = p.fault;
+  const tog = info.querySelector("#tog"); tog.textContent = out ? "Yerine tak" : "Parçayı sök"; if (id === "tower") { tog.textContent = "Kule yerinde kalır"; tog.disabled = true; tog.classList.remove("on"); }
+  tog.onclick = () => { state[id].goal = state[id].goal ? 0 : 1; tog.textContent = state[id].goal ? "Yerine tak" : "Parçayı sök"; syncAll(); focus(id); };
+  info.querySelector("#home").onclick = home;
+  chips.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  chips.querySelector(`[data-id="${id}"]`).scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  focus(id);
+}
+function home() { if (sel) setGlow(sel, false); sel = null; chips.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+  info.innerHTML = '<p class="hint">Aşağıdan bir parça seç ya da türbinde bir parçaya dokun. İki parmakla yakınlaştırabilirsin.</p>';
+  camGoal.tgt = new THREE.Vector3(0, 6, 0); camGoal.pos = new THREE.Vector3(13, 9, 17); }
+chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.id); });
+const allBtn = document.getElementById("all");
+function syncAll() { const any = PARTS.some((p) => state[p.id].goal); allBtn.textContent = any ? "Hepsini tak" : "Hepsini sök"; allBtn.classList.toggle("on", any); }
+allBtn.onclick = () => { const any = PARTS.some((p) => state[p.id].goal); PARTS.forEach((p) => { if (p.id !== "tower") state[p.id].goal = any ? 0 : 1; }); syncAll(); if (sel) select(sel); else if (any) home(); else { camGoal.tgt = new THREE.Vector3(0, 2.5, 7.5); camGoal.pos = new THREE.Vector3(5, 13, 23); } };
+const spinBtn = document.getElementById("spin"); let spin = true;
+spinBtn.onclick = () => { spin = !spin; spinBtn.classList.toggle("on", spin); spinBtn.setAttribute("aria-pressed", spin); spinBtn.textContent = spin ? "Pervane dönsün" : "Pervane durdu"; };
+const dlg = document.getElementById("dlg"); document.getElementById("src").onclick = () => dlg.showModal(); document.getElementById("close").onclick = () => dlg.close();
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+canvas.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+canvas.addEventListener("pointerup", (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
+  const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects([...allObjs, G.tower], true).filter((h) => !(h.object === cover && cover.material.opacity < 0.5));
+  for (const h of hits) { let o = h.object; while (o && !o.userData.part) o = o.parent; if (o) { select(o.userData.part); return; } }
+});
+// --- döngü ---
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 600 ? 55 : 45; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+camera.position.set(13, 9, 17); controls.target.set(0, 6, 0); controls.update();
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = (t) => t * t * (3 - 2 * t); const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta());
+  stepUnits(dt);
+  const open = sel && inner.includes(sel) && state.nacelle.goal === 0 && state[sel].goal === 0;
+  cover.material.opacity += ((open ? 0.22 : 1) - cover.material.opacity) * Math.min(1, dt * 6); cover.children[0].visible = cover.material.opacity > 0.6; cover.material.depthWrite = cover.material.opacity > 0.9;
+  if (spin && !reduce) rotor.rotation.z -= dt * 0.9;
+  if (camGoal.pos) { const k = Math.min(1, dt * 3); camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.tgt, k); if (camera.position.distanceTo(camGoal.pos) < 0.05) camGoal.pos = null; }
+  controls.update(); renderer.render(scene, camera);
+});
+canvas.addEventListener("pointerdown", () => (camGoal.pos = null));
+document.getElementById("load").remove();
+}
+</script>
+</body>
+</html>

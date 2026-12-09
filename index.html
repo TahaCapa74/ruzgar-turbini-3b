@@ -208,17 +208,12 @@ function setGlow(id, on) { (UNITS[id] ? UNITS[id].map((u) => u.obj) : [G[id]]).f
 const camGoal = { pos: null, tgt: null };
 const inner = ["shaft", "gearbox", "brake", "generator"];
 function focus(id) {
-  let c, sz;
-  if (state[id].goal && UNITS[id]) { c = new THREE.Vector3(); UNITS[id].forEach((u) => c.add(u.slot)); c.divideScalar(UNITS[id].length); sz = Math.max(...UNITS[id].map((u) => u.size)); }
-  else { const b = new THREE.Box3();
-    if (UNITS[id]) for (const u of UNITS[id]) { const sp = u.obj.position.clone(), sq = u.obj.quaternion.clone(), par = u.obj.parent;
-      if (!u.attached) { u.home.updateWorldMatrix(true, false); _m.compose(u.hp, u.hq, ONE).premultiply(u.home.matrixWorld); _m.decompose(u.obj.position, u.obj.quaternion, _s); }
-      u.obj.updateMatrixWorld(true); b.expandByObject(u.obj); u.obj.position.copy(sp); u.obj.quaternion.copy(sq); u.obj.updateMatrixWorld(true); }
-    else b.expandByObject(G[id]);
-    c = b.getCenter(new THREE.Vector3()); sz = b.getSize(new THREE.Vector3()).length(); }
-  const dir = state[id].goal ? new THREE.Vector3(0.25, 0.75, 1).normalize() : inner.includes(id) ? new THREE.Vector3(1, 0.42, 0.3).normalize() : camera.position.clone().sub(controls.target).normalize();
-  const d = Math.min(34, Math.max(6, sz * 1.8 + 3)); const tgt = c.clone().add(new THREE.Vector3(0, -d * 0.16, 0));
-  camGoal.tgt = tgt; camGoal.pos = tgt.clone().add(dir.multiplyScalar(d));
+  // Kamera yalnızca iki yerde durur: türbinin genel görünümü ve yerdeki söküm alanı.
+  if (!(state[id].goal && UNITS[id])) { camGoal.tgt = new THREE.Vector3(0, 6, 0); camGoal.pos = new THREE.Vector3(13, 9, 17); return; }
+  const c = new THREE.Vector3(); UNITS[id].forEach((u) => c.add(u.slot)); c.divideScalar(UNITS[id].length);
+  const sz = Math.max(...UNITS[id].map((u) => u.size)), d = Math.min(20, Math.max(6, sz * 1.8 + 3));
+  const tgt = c.clone().add(new THREE.Vector3(0, -d * 0.16, 0));
+  camGoal.tgt = tgt; camGoal.pos = tgt.clone().add(new THREE.Vector3(0.25, 0.75, 1).normalize().multiplyScalar(d));
 }
 function select(id) {
   if (sel) setGlow(sel, false); sel = id; setGlow(id, true);

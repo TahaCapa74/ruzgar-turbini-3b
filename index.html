@@ -221,19 +221,20 @@ function select(id) {
   info.innerHTML = `<h2></h2><p class="what"></p><p class="fault"><b>Arıza ve bakım:</b> <span></span></p><div class="row"><button id="tog" class="on"></button><button id="home">Genel görünüm</button></div>`;
   info.querySelector("h2").textContent = p.name; info.querySelector(".what").textContent = p.what; info.querySelector(".fault span").textContent = p.fault;
   const tog = info.querySelector("#tog"); tog.textContent = out ? "Yerine tak" : "Parçayı sök"; if (id === "tower") { tog.textContent = "Kule yerinde kalır"; tog.disabled = true; tog.classList.remove("on"); }
-  tog.onclick = () => { state[id].goal = state[id].goal ? 0 : 1; tog.textContent = state[id].goal ? "Yerine tak" : "Parçayı sök"; syncAll(); focus(id); };
+  tog.onclick = () => { state[id].goal = state[id].goal ? 0 : 1; tog.textContent = state[id].goal ? "Yerine tak" : "Parçayı sök"; syncAll(); overview(); };
   info.querySelector("#home").onclick = home;
   chips.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
   chips.querySelector(`[data-id="${id}"]`).scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   focus(id);
 }
+function overview() { camGoal.tgt = new THREE.Vector3(0, 6, 0); camGoal.pos = new THREE.Vector3(13, 9, 17); }
 function home() { if (sel) setGlow(sel, false); sel = null; chips.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
   info.innerHTML = '<p class="hint">Aşağıdan bir parça seç ya da türbinde bir parçaya dokun. İki parmakla yakınlaştırabilirsin.</p>';
   camGoal.tgt = new THREE.Vector3(0, 6, 0); camGoal.pos = new THREE.Vector3(13, 9, 17); }
 chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.id); });
 const allBtn = document.getElementById("all");
 function syncAll() { const any = PARTS.some((p) => state[p.id].goal); allBtn.textContent = any ? "Hepsini tak" : "Hepsini sök"; allBtn.classList.toggle("on", any); }
-allBtn.onclick = () => { const any = PARTS.some((p) => state[p.id].goal); PARTS.forEach((p) => { if (p.id !== "tower") state[p.id].goal = any ? 0 : 1; }); syncAll(); if (sel) select(sel); else if (any) home(); else { camGoal.tgt = new THREE.Vector3(0, 2.5, 7.5); camGoal.pos = new THREE.Vector3(5, 13, 23); } };
+allBtn.onclick = () => { const any = PARTS.some((p) => state[p.id].goal); PARTS.forEach((p) => { if (p.id !== "tower") state[p.id].goal = any ? 0 : 1; }); syncAll(); if (sel) { const k = sel; select(k); } overview(); };
 const spinBtn = document.getElementById("spin"); let spin = true;
 spinBtn.onclick = () => { spin = !spin; spinBtn.classList.toggle("on", spin); spinBtn.setAttribute("aria-pressed", spin); spinBtn.textContent = spin ? "Pervane dönsün" : "Pervane durdu"; };
 const dlg = document.getElementById("dlg"); document.getElementById("src").onclick = () => dlg.showModal(); document.getElementById("close").onclick = () => dlg.close();

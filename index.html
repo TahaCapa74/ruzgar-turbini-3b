@@ -48,12 +48,75 @@ dialog ol{padding-left:22px;margin:0;font-size:14px}
 dialog li{margin:6px 0;overflow-wrap:anywhere}
 .load{position:fixed;inset:0;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
 @media(max-width:600px){.tools{gap:6px}.tools button{padding:0 9px;font-size:12px;min-height:40px}.brand{padding:8px 10px;flex:0 0 auto}.brand h1{font-size:16px;white-space:nowrap}.brand p{display:none}.info h2{font-size:18px}.info{padding:12px 14px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+body.mode-start .top,body.mode-start .bottom,body.mode-quiz .top,body.mode-quiz .bottom,body.mode-win .top,body.mode-win .bottom{display:none}
+.scr{position:fixed;inset:0;pointer-events:none;display:none}
+.scr>*{pointer-events:auto}
+body.mode-start #startScr,body.mode-quiz #quizScr,body.mode-win #quizScr,body.mode-win #winScr{display:block}
+body.mode-win .ans{display:none}
+.scr .card{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 14px 40px rgba(10,30,60,.28);border-top:6px solid var(--acc);text-align:center}
+.kick{display:inline-block;background:#0b2545;color:#fff;font-weight:900;font-size:12px;padding:4px 12px;border-radius:999px}
+.scr h1,.scr h2{margin:8px 0 4px;font-size:clamp(26px,7vw,40px);line-height:1.05;font-weight:900}
+.scr .card p{margin:0 0 14px;color:var(--mut)}
+.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none;font-size:14px;font-weight:800}
+.steps li{background:light-dark(#eef3f8,#1d2636);border-radius:999px;padding:6px 12px}
+.big{font-size:20px;min-height:56px;padding:0 34px;border-radius:18px;background:var(--acc);border-color:var(--acc);color:#fff;width:100%;max-width:320px}
+.link{display:block;margin:8px auto 0;background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;min-height:36px;font-size:14px}
+.qbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--card);border-radius:999px;padding:7px 14px;box-shadow:0 6px 18px rgba(10,30,60,.18);font-weight:900;font-size:14px;white-space:nowrap}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:light-dark(#d5dde7,#334155)}.dots i.ok{background:#2f9e44}.dots i.cur{background:var(--acc)}
+.bubble{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 24px));background:#fff;color:#1b2230;border:3px solid #1b2230;border-radius:20px;padding:11px 16px;font-size:17px;line-height:1.35;font-weight:800;box-shadow:0 7px 0 rgba(27,34,48,.18)}
+.bubble::after{content:"";position:absolute;bottom:-15px;left:var(--tail,30%);width:22px;height:22px;background:#fff;border-right:3px solid #1b2230;border-bottom:3px solid #1b2230;transform:translateX(-50%) rotate(45deg)}
+.bubble .who{display:block;font-size:12px;color:#e8590c;font-weight:900;margin-bottom:1px}
+.bubble .ref{color:#566173;font-weight:700;font-size:13px}
+.ans{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 24px))}
+.ans .q{margin:0 0 8px;text-align:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:60px;padding:8px 12px;text-align:left;font-size:15px;line-height:1.2;display:flex;gap:10px;align-items:center;border-radius:16px}
+.opts button b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0b2545;color:#fff;font-size:14px}
+.opts button.bad{background:#e03131;border-color:#e03131;color:#fff;opacity:1}
+.opts button.good{background:#2f9e44;border-color:#2f9e44;color:#fff;opacity:1}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;font-weight:900;font-size:clamp(40px,11vw,72px);-webkit-text-stroke:3px #1b2230;paint-order:stroke;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.6,1)}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast.bad{color:#ff6b6b}.toast.good{color:#69db7c}
+.flash{position:fixed;inset:0;background:#e03131;opacity:0;pointer-events:none;transition:opacity .4s}
+.flash.on{opacity:.3;transition:none}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
+#fade.on{opacity:1}
+@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-14px,5px)}30%{transform:translate(12px,-6px)}45%{transform:translate(-9px,3px)}60%{transform:translate(7px,-3px)}75%{transform:translate(-3px,1px)}}
+body.shake #c,body.shake #quizScr{animation:shake .45s}
+.cf{position:fixed;top:-24px;width:10px;height:16px;border-radius:2px;pointer-events:none;z-index:8;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+@media(max-width:600px){.bubble{font-size:15px;padding:10px 13px}.opts{gap:6px}.opts button{font-size:13.5px;min-height:56px;padding:6px 9px;gap:7px}.opts button b{width:24px;height:24px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}body.shake #c,body.shake #quizScr{animation:none}}
 </style>
 </head>
-<body>
+<body class="mode-start">
 <canvas id="c" aria-label="Üç boyutlu rüzgâr türbini sahnesi"></canvas>
 <div class="load" id="load">3B dünya yükleniyor…</div>
+<div class="scr" id="startScr">
+  <div class="card">
+    <span class="kick">Arıza Analizi</span>
+    <h1>Rüzgâr Türbini 3B</h1>
+    <p>Teknisyenimizin türbininde arızalar var. Önce nedenlerini bul, sonra türbini sök ve incele.</p>
+    <ol class="steps"><li>1 · Arıza testi</li><li>2 · Sökme-takma atölyesi</li></ol>
+    <button class="big" id="go">Başla</button>
+    <button class="link" id="skip">Doğrudan atölyeye geç</button>
+  </div>
+</div>
+<div class="scr" id="quizScr">
+  <div class="qbar"><span id="qn">Arıza 1/5</span><span class="dots" id="dots"></span></div>
+  <div class="bubble" id="bub"></div>
+  <div class="ans"><p class="q">Başlıca neden hangisi?</p><div class="opts" id="opts"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<div class="scr" id="winScr">
+  <div class="card">
+    <span class="kick">Test bitti</span>
+    <h2>Tebrikler!</h2>
+    <p id="score"></p>
+    <button class="big" id="toShop">Türbin atölyesine geç</button>
+  </div>
+</div>
+<div class="flash" id="flash"></div><div id="fade"></div>
 <header class="top">
   <div class="brand"><h1>Rüzgâr Türbini 3B</h1><p>Parmağınla döndür, parçaya dokun, sök ve incele</p></div>
   <div class="tools">
@@ -79,6 +142,7 @@ dialog li{margin:6px 0;overflow-wrap:anywhere}
     <li value="7">NREL (2015). 2014 Wind turbine gearbox damage distribution based on the NREL Gearbox Reliability Database.</li>
     <li value="8">Tchakoua, P. vd. (2014). Wind turbine condition monitoring: State-of-the-art review, new trends, and future challenges. Energies, 7(4), 2595–2630.</li>
     <li value="10">Mishnaevsky, L. Jr. (2022). Root causes and mechanisms of failure of wind turbine blades: Overview. Materials, 15(9), 2959.</li>
+    <li value="11">U.S. Department of Energy (2017). Gearbox Reliability Collaborative successfully demonstrates a longer gearbox lifetime. energy.gov</li>
   </ol>
   <p style="font-size:13px;color:var(--mut);margin:12px 0 0">Numaralar sunumdaki kaynakçayla aynıdır. Model temsilidir, gerçek ölçekte değildir.</p>
   <div style="margin-top:12px;text-align:right"><button id="close">Kapat</button></div>
@@ -109,7 +173,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe6f7, 45, 110);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 2.5; controls.maxDistance = 45; controls.enablePan = false;
+controls.enabled = false; controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 2.5; controls.maxDistance = 45; controls.enablePan = false;
 scene.add(new THREE.HemisphereLight(0xdff0ff, 0x6b8a4a, 1.6));
 const sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sun.position.set(14, 24, 12); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 }); scene.add(sun);
@@ -228,6 +292,10 @@ const SFX = {
   thud() { const t = now(); tone(t, 0.38, 120, 45, 0.55); burst(t, 0.14, 380, 1, 0.28, "lowpass"); },
   clunk() { const t = now(); tone(t, 0.08, 560, 320, 0.2, "square"); tone(t + 0.05, 0.2, 190, 90, 0.35); for (let i = 0; i < 4; i++) burst(t + 0.14 + i * 0.06, 0.03, 3800, 9, 0.22); },
   tick() { tone(now(), 0.05, 1500, 1150, 0.07, "triangle"); },
+  buzz() { const t = now(); tone(t, 0.18, 170, 150, 0.2, "square"); tone(t + 0.21, 0.32, 150, 105, 0.2, "square"); },
+  ding() { const t = now(); tone(t, 0.25, 880, 880, 0.18, "triangle"); tone(t + 0.12, 0.5, 1320, 1320, 0.18, "triangle"); },
+  applause() { const t = now(); for (let i = 0; i < 160; i++) { const x = Math.random(); burst(t + x * x * 3 + Math.random() * 0.05, 0.035 + Math.random() * 0.03, 900 + Math.random() * 2300, 1.2, 0.1 + Math.random() * 0.2); }
+    [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.12, 0.4, f, f, 0.12, "triangle")); },
 };
 // --- seçim ---
 let sel = null;
@@ -274,21 +342,199 @@ const dlg = document.getElementById("dlg"); document.getElementById("src").oncli
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
 canvas.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
 canvas.addEventListener("pointerup", (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
+  if (mode !== "shop" || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   let hits = ray.intersectObjects([...allObjs, G.tower], true).filter((h) => h.object.isMesh);
   const behind = hits.filter((h) => h.object !== cover && h.object !== stripe); if (hits.length && (hits[0].object === cover || hits[0].object === stripe) && behind.some((h) => { let o = h.object; while (o && !o.userData.part) o = o.parent; return o && inner.includes(o.userData.part); })) hits = behind;
   for (const h of hits) { let o = h.object; while (o && !o.userData.part) o = o.parent; if (o) { SFX.tick(); follow = null; select(o.userData.part); return; } }
 });
+// ================= ARIZA TESTİ =================
+// Bilgiler sunumdaki "Sık Karşılaşılan Arıza Türleri" tablosundan; numaralar kaynakçayla aynı.
+const QS = [
+  { id: "gearbox", name: "Dişli kutusu", say: "Dişli kutumda dişli ve rulman hasarları çıktı!", ref: "[7]", ok: "Tasarımda öngörülenden yüksek yükler", okRef: "[11]",
+    bad: ["Kanada hücum kenarı koruması yapılması", "Kulenin çelik borudan yapılması", "SCADA ile veri toplanması"] },
+  { id: "bearing", name: "Rulmanlar", say: "Dişli kutusu hasarlarının %64'ü benim rulmanlarımda!", ref: "[7]", ok: "Yükler; yağlama ve filtreleme sorunları", okRef: "[7] [11]",
+    bad: ["Kanatların beyaza boyanması", "Transformatörün gerilimi yükseltmesi", "Drone ile muayene yapılması"] },
+  { id: "blade", name: "Kanatlar", say: "Kanatlarımda çatlak, delaminasyon ve erozyon var!", ref: "[10]", ok: "Yorulma, yağmur erozyonu, yıldırım", okRef: "[10]",
+    bad: ["Jeneratör sargılarının bakırdan yapılması", "Konvertörün frekansı ayarlaması", "Dişli kutusunun devri yükseltmesi"] },
+  { id: "generator", name: "Jeneratör", say: "Jeneratörümde rotor çubuğu kırıldı, rulman arızası var!", ref: "[8]", ok: "Aşırı ısınma, bağlantı sorunları", okRef: "[8]",
+    bad: ["Kanat açısının (pitch) ayarlanması", "Kulenin yüksek olması", "Rüzgâr hızının ölçülmesi"] },
+  { id: "power", name: "Güç elektroniği", say: "Güç elektroniğimde gevşek ve kötü elektrik bağlantıları var!", ref: "[8]", ok: "Bağlantı noktalarında ısınma", okRef: "[8]",
+    bad: ["Kanatlardaki yağmur erozyonu", "Ana milin yavaş dönmesi", "Burun konisinin göbeği örtmesi"] },
+];
+const qScene = new THREE.Scene(); qScene.fog = new THREE.Fog(0xcfe6f7, 16, 42);
+const qCam = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
+qScene.add(new THREE.HemisphereLight(0xdff0ff, 0x6b8a4a, 1.7));
+const qSun = new THREE.DirectionalLight(0xfff2dc, 2.3); qSun.position.set(4, 9, 7); qSun.castShadow = true; qSun.shadow.mapSize.set(1024, 1024);
+Object.assign(qSun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); qScene.add(qSun);
+add(cyl(10, 10, 0.4, 64), 0x7cc36a, qScene, [0, -0.2, 0], [0, 0, 0], { outline: false });
+for (const [x, z, sc] of [[-3.8, -3.2, 1], [4.2, -3.8, 0.9], [-5.6, -6.5, 1.1], [6, -7, 1], [-1.2, -8, 0.8]]) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(sc); qScene.add(t);
+  add(cyl(0.18, 0.24, 1.4, 10), 0x8a5a36, t, [0, 0.7, 0]); add(new THREE.SphereGeometry(1.1, 14, 10), 0x4f9d4a, t, [0, 2.1, 0]);
+}
+const bgT = new THREE.Group(); bgT.position.set(2.2, 0, -11); bgT.scale.setScalar(0.62); qScene.add(bgT);
+add(cyl(0.34, 0.6, 10.2), 0xeef1f5, bgT, [0, 5.1, 0]); add(box(1.4, 1.2, 3.2), 0xe3e8ee, bgT, [0, 10.6, -0.4]);
+const bgRotor = new THREE.Group(); bgRotor.position.set(0, 10.6, 1.3); bgT.add(bgRotor); add(new THREE.SphereGeometry(0.45, 16, 12), 0xcfd6df, bgRotor, [0, 0, 0]);
+for (let i = 0; i < 3; i++) { const g = new THREE.Group(); g.rotation.z = (i * Math.PI * 2) / 3; bgRotor.add(g); add(bGeo, 0xf7f9fb, g, [0, 0, 0]); }
+// --- teknisyen (sunumdaki baretli, yelekli karakter) ---
+const WX = -1.05, PX = 1.15;
+const W = new THREE.Group(); W.position.x = WX; W.rotation.y = 0.32; qScene.add(W);
+const wb = new THREE.Group(); W.add(wb);
+const SHIRT = 0x3b7be0, SKIN = 0xe0a878, VEST = 0xcdf03a, NAVY = 0x1f2432;
+for (const sx of [-1, 1]) { add(new THREE.CapsuleGeometry(0.13, 0.42, 6, 12), NAVY, wb, [sx * 0.15, 0.42, 0]); add(box(0.26, 0.14, 0.38), 0x2b2f3a, wb, [sx * 0.15, 0.07, 0.07]); }
+add(new THREE.CapsuleGeometry(0.385, 0.3, 8, 22), VEST, wb, [0, 1.07, 0]);
+add(box(0.16, 0.62, 0.08), SHIRT, wb, [0, 1.13, 0.35], [0, 0, 0], { outline: false });
+add(cyl(0.2, 0.22, 0.14, 20), SHIRT, wb, [0, 1.58, 0]);
+for (const y of [0.9, 1.14]) add(new THREE.TorusGeometry(0.392, 0.032, 8, 32), 0xe3e8ee, wb, [0, y, 0], [X, 0, 0], { outline: false });
+const hg = new THREE.Group(); hg.position.y = 1.98; wb.add(hg);
+add(new THREE.SphereGeometry(0.48, 28, 20), SKIN, hg, [0, 0, 0]);
+add(new THREE.SphereGeometry(0.505, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0xf4c20d, hg, [0, 0.07, 0]);
+add(cyl(0.62, 0.62, 0.05, 36), 0xf4c20d, hg, [0, 0.09, 0.07]); add(box(0.1, 0.07, 0.86), 0xf4c20d, hg, [0, 0.55, 0], [0, 0, 0], { outline: false });
+for (const sx of [-1, 1]) { add(new THREE.SphereGeometry(0.065, 12, 10), 0x111111, hg, [sx * 0.17, -0.01, 0.44], [0, 0, 0], { outline: false }); add(new THREE.SphereGeometry(0.022, 8, 6), 0xffffff, hg, [sx * 0.17 + 0.022, 0.015, 0.5], [0, 0, 0], { outline: false }); }
+const brows = [-1, 1].map((sx) => add(box(0.14, 0.03, 0.03), 0x3a2a20, hg, [sx * 0.17, 0.13, 0.455], [0, 0, 0], { outline: false }));
+const mouth = add(new THREE.TorusGeometry(0.11, 0.026, 8, 20, Math.PI), 0x3a1f1a, hg, [0, -0.17, 0.44], [0, 0, Math.PI], { outline: false });
+const ohMouth = add(new THREE.SphereGeometry(0.07, 12, 10), 0x3a1f1a, hg, [0, -0.19, 0.43], [0, 0, 0], { outline: false }); ohMouth.scale.set(1, 1.25, 0.5); ohMouth.visible = false;
+const sweat = add(new THREE.SphereGeometry(0.07, 12, 10), 0x74c0fc, hg, [-0.43, 0.18, 0.18], [0, 0, 0], { outline: false }); sweat.scale.set(0.8, 1.25, 0.8); sweat.visible = false;
+const arms = [-1, 1].map((sx) => { const g = new THREE.Group(); g.position.set(sx * 0.42, 1.42, 0); wb.add(g);
+  add(new THREE.CapsuleGeometry(0.1, 0.5, 6, 12), SHIRT, g, [0, -0.32, 0]); add(new THREE.SphereGeometry(0.11, 14, 12), SKIN, g, [0, -0.67, 0]); g.rotation.z = sx * 0.25; return g; });
+const ex = new THREE.Group(); ex.position.set(0, 2.88, 0); wb.add(ex);
+add(box(0.12, 0.38, 0.12), 0xe8590c, ex, [0, 0.13, 0]); add(new THREE.SphereGeometry(0.08, 12, 10), 0xe8590c, ex, [0, -0.19, 0]);
+// --- döner kaide ve arızalı parçalar ---
+add(cyl(0.8, 0.86, 0.22, 40), 0x7b8794, qScene, [PX, 0.11, 0]);
+const pedRing = add(new THREE.TorusGeometry(0.8, 0.045, 8, 40), 0xe8590c, qScene, [PX, 0.22, 0], [X, 0, 0], { outline: false });
+const turn = new THREE.Group(); turn.position.set(PX, 0.22, 0); qScene.add(turn);
+function gearGeo(teeth, ro, ri, depth, hole) {
+  const pts = [], N = teeth * 12;
+  for (let i = 0; i < N; i++) { const th = (i / N) * Math.PI * 2, p = (i % 12) / 12;
+    const r = p < 0.12 ? ri : p < 0.3 ? ri + (ro - ri) * ((p - 0.12) / 0.18) : p < 0.5 ? ro : p < 0.68 ? ro - (ro - ri) * ((p - 0.5) / 0.18) : ri;
+    pts.push(new THREE.Vector2(Math.cos(th) * r, Math.sin(th) * r)); }
+  const sh = new THREE.Shape(pts), h = new THREE.Path(); h.absarc(0, 0, hole, 0, Math.PI * 2, true); sh.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -depth / 2); return g;
+}
+function ringGeo(ro, ri, depth) { const sh = new THREE.Shape(); sh.absarc(0, 0, ro, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, -depth / 2); return g; }
+const COMPS = {};
+{ const g = new THREE.Group(); add(box(1.55, 0.12, 0.7), 0x5c6b7a, g, [0.1, 0.06, 0]);
+  for (const x of [-0.28, 0.5]) add(box(0.12, 0.62, 0.12), 0x7b8794, g, [x, 0.4, -0.22]);
+  const g1 = add(gearGeo(16, 0.55, 0.47, 0.22, 0.1), 0xf4b942, g, [-0.28, 0.78, 0]); const g2 = add(gearGeo(10, 0.34, 0.27, 0.22, 0.07), 0xe8590c, g, [0.5, 0.78, 0]);
+  for (const x of [-0.28, 0.5]) add(cyl(0.06, 0.06, 0.6, 12), 0x5c6b7a, g, [x, 0.78, -0.05], [X, 0, 0]);
+  g2.rotation.z = 0.16; COMPS.gearbox = { g, tick: (dt) => { g1.rotation.z += dt * 0.8; g2.rotation.z -= dt * 0.8 * 1.6; } }; }
+{ const g = new THREE.Group(); add(box(0.9, 0.16, 0.5), 0x5c6b7a, g, [0, 0.08, 0]);
+  const b = new THREE.Group(); b.position.y = 0.82; g.add(b); add(ringGeo(0.64, 0.48, 0.3), 0x17a2b8, b); const inner = new THREE.Group(); b.add(inner);
+  add(ringGeo(0.3, 0.16, 0.3), 0xbdc3c7, inner); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; add(new THREE.SphereGeometry(0.085, 14, 10), 0xe4572e, inner, [Math.cos(a) * 0.39, Math.sin(a) * 0.39, 0]); }
+  COMPS.bearing = { g, tick: (dt) => (inner.rotation.z += dt * 1.2) }; }
+{ const g = new THREE.Group(); add(cyl(0.2, 0.24, 0.16, 20), 0x5c6b7a, g, [0, 0.08, 0]);
+  const bl = add(bGeo, 0xf7f9fb, g, [0, -0.02, 0]); bl.scale.set(0.8, 0.28, 0.9);
+  for (const [y, r] of [[0.72, 0.5], [0.95, -0.6], [1.2, 0.4]]) add(box(0.16, 0.018, 0.02), 0x1b2230, g, [0.02, y, 0.05], [0, 0, r], { outline: false });
+  add(box(0.05, 0.9, 0.1), 0xe4572e, g, [0.16, 0.95, 0], [0, 0, -0.06], { outline: false });
+  COMPS.blade = { g, tick: () => {} }; }
+{ const g = new THREE.Group(); for (const x of [-0.35, 0.35]) add(box(0.18, 0.3, 0.7), 0x5c6b7a, g, [x, 0.15, 0]);
+  const b = new THREE.Group(); b.position.y = 0.72; b.rotation.z = X; g.add(b);
+  add(cyl(0.45, 0.45, 1.0, 32), 0x7b8794, b); for (const y of [-0.3, 0, 0.3]) add(new THREE.TorusGeometry(0.46, 0.05, 8, 32), 0xd98324, b, [0, y, 0], [X, 0, 0], { outline: false });
+  const sh = add(cyl(0.07, 0.07, 1.5, 14), 0xbdc3c7, b); add(box(0.3, 0.2, 0.3), 0xf4b942, g, [0, 1.22, 0]);
+  COMPS.generator = { g, tick: (dt) => (sh.rotation.y += dt * 3) }; }
+{ const g = new THREE.Group(); add(box(0.82, 1.3, 0.52), 0xe9edf2, g, [0, 0.68, 0]); add(box(0.5, 0.32, 0.03), 0x1f3a56, g, [0, 1.02, 0.27], [0, 0, 0], { outline: false });
+  add(box(0.01, 1.1, 0.02), 0x8a96a8, g, [0.18, 0.66, 0.265], [0, 0, 0], { outline: false });
+  const bolt = new THREE.Shape(); [[0.05, 0.22], [-0.1, 0.0], [0.0, 0.0], [-0.05, -0.22], [0.11, 0.03], [0.01, 0.03]].forEach((p, i) => (i ? bolt.lineTo(...p) : bolt.moveTo(...p))); bolt.closePath();
+  add(new THREE.ExtrudeGeometry(bolt, { depth: 0.04, bevelEnabled: false }), 0xf4c20d, g, [-0.05, 0.58, 0.26]);
+  for (let i = 0; i < 3; i++) add(cyl(0.05, 0.05, 0.14, 10), 0x1b2230, g, [-0.2 + i * 0.2, 0.0, 0.1], [0, 0, 0], { outline: false });
+  const led = add(new THREE.SphereGeometry(0.04, 10, 8), 0xe03131, g, [0.28, 0.75, 0.27], [0, 0, 0], { outline: false });
+  COMPS.power = { g, tick: (dt, t) => led.material.emissive.setHex(Math.sin(t * 9) > 0 ? 0xaa0000 : 0x000000) }; }
+for (const k in COMPS) { COMPS[k].g.visible = false; turn.add(COMPS[k].g); }
+// --- test durumu ---
+let mode = "start", qi = 0, busy = false, firstTry = 0, triedWrong = false, wState = "wave", wTimer = 0, spinBoost = 0, ringT = 0;
+let cur = null, prev = null, swapT = 1;
+const $ = (id) => document.getElementById(id);
+const bub = $("bub"), optsEl = $("opts"), toastEl = $("toast");
+$("dots").innerHTML = QS.map(() => "<i></i>").join("");
+function showComp(id) { prev = cur; cur = COMPS[id]; cur.g.visible = true; cur.g.scale.setScalar(0.001); swapT = 0; }
+function toast(txt, cls) { toastEl.textContent = txt; toastEl.className = "toast show " + cls; clearTimeout(toast.t); toast.t = setTimeout(() => (toastEl.className = "toast " + cls), 900); }
+function showQ(i) {
+  qi = i; triedWrong = false; busy = false; const q = QS[i];
+  $("qn").textContent = `Arıza ${i + 1}/${QS.length}`;
+  [...$("dots").children].forEach((d, k) => (d.className = k < i ? "ok" : k === i ? "cur" : ""));
+  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>${q.say} <span class="ref">${q.ref}</span> Başlıca nedeni ne, ne yapmam lazım?`;
+  const list = [{ t: q.ok, ok: true }, ...q.bad.map((t) => ({ t, ok: false }))].sort(() => Math.random() - 0.5);
+  optsEl.innerHTML = list.map((o, k) => `<button data-ok="${o.ok ? 1 : 0}"><b>${"ABCD"[k]}</b><span>${o.t}</span></button>`).join("");
+  wState = "ask"; ex.visible = true; showComp(q.id); requestAnimationFrame(layoutQ);
+}
+function shakeScreen() { document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 480);
+  const f = $("flash"); f.classList.add("on"); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove("on"))); }
+optsEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || busy || b.disabled) return;
+  if (b.dataset.ok !== "1") { b.classList.add("bad"); b.disabled = true; triedWrong = true; toast("Yanlış!", "bad"); SFX.buzz(); shakeScreen(); wState = "wrong"; wTimer = 1.0; spinBoost = 1; return; }
+  busy = true; b.classList.add("good"); optsEl.querySelectorAll("button").forEach((x) => (x.disabled = true)); if (!triedWrong) firstTry++;
+  const q = QS[qi]; toast("Doğru!", "good"); SFX.ding(); wState = "right"; ex.visible = false; ringT = 1.6;
+  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>Evet! Başlıca neden: ${q.ok} <span class="ref">${q.okRef}</span> Hemen çözelim!`;
+  $("dots").children[qi].className = "ok";
+  setTimeout(() => (qi + 1 < QS.length ? showQ(qi + 1) : win()), 1900);
+});
+addEventListener("keydown", (e) => { if (mode === "quiz" && /^[1-4]$/.test(e.key)) optsEl.children[+e.key - 1]?.click(); });
+function confetti() { const cols = ["#e8590c", "#f4c20d", "#3b7be0", "#2f9e44", "#e64980", "#15aabf"];
+  for (let i = 0; i < 90; i++) { const d = document.createElement("i"); d.className = "cf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % 6];
+    d.style.setProperty("--dx", Math.random() * 30 - 15 + "vw"); d.style.setProperty("--r", Math.random() * 1440 - 720 + "deg");
+    d.style.animationDuration = 2.2 + Math.random() * 2 + "s"; d.style.animationDelay = Math.random() * 0.7 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 5500); } }
+function setMode(m) { mode = m; document.body.className = "mode-" + m; controls.enabled = m === "shop"; requestAnimationFrame(layoutQ); }
+function win() {
+  setMode("win"); wState = "win"; ex.visible = false;
+  bub.innerHTML = `<span class="who">Teknisyen</span>Bütün arızaların nedenini bulduk! Şimdi türbini birlikte söküp inceleyelim.`;
+  $("score").textContent = `${QS.length} arızanın ${firstTry} tanesini ilk denemede bildin.`;
+  SFX.applause(); if (!reduce) { confetti(); setTimeout(confetti, 1300); }
+}
+function goShop() { const f = $("fade"); f.classList.add("on"); setTimeout(() => { setMode("shop"); overview(); f.classList.remove("on"); }, 460); }
+$("go").onclick = () => { ac(); SFX.tick(); firstTry = 0; setMode("quiz"); showQ(0); };
+$("skip").onclick = () => { ac(); SFX.tick(); goShop(); };
+$("toShop").onclick = () => { SFX.tick(); goShop(); };
+// kamera: içerik balon ile şıklar arasındaki boşluğa sığar
+const qGoal = { pos: new THREE.Vector3(0.1, 1.7, 9), tgt: new THREE.Vector3(0.1, 1.5, 0) }, qLook = new THREE.Vector3(0.1, 1.5, 0); let qInit = false;
+function layoutQ() {
+  const H = innerHeight, Wd = innerWidth;
+  const topEl = mode === "start" ? null : bub, botEl = mode === "start" ? $("startScr").querySelector(".card") : mode === "win" ? $("winScr").querySelector(".card") : optsEl.parentElement;
+  const a = topEl ? topEl.getBoundingClientRect().bottom + 24 : 24, b = (botEl ? botEl.getBoundingClientRect().top : H) - 8;
+  const t = Math.tan(THREE.MathUtils.degToRad(qCam.fov / 2)), k = Math.max(25, Math.min((b - a) / 3.4, Wd / 4.5));
+  const cy = 1.52 - (H / 2 - (a + b) / 2) / k, d = H / 2 / (k * t);
+  qGoal.tgt.set(0.12, cy, 0); qGoal.pos.set(0.12, cy + d * 0.1, d);
+  if (!qInit) { qCam.position.copy(qGoal.pos); qLook.copy(qGoal.tgt); qInit = true; }
+}
+const _v = new THREE.Vector3();
+function tickQuiz(dt, tt) {
+  const k = Math.min(1, dt * 4); qCam.position.lerp(qGoal.pos, k); qLook.lerp(qGoal.tgt, k); qCam.lookAt(qLook);
+  if (!reduce) bgRotor.rotation.z -= dt * 0.8;
+  if (wState === "wrong") { wTimer -= dt; if (wTimer <= 0) wState = "ask"; }
+  let ra = 0.25, la = -0.25, jump = 0, hy = 0, hz = 0;
+  if (wState === "wave") { ra = 2.5 + Math.sin(tt * 6) * 0.35; la = -0.3; }
+  else if (wState === "ask") { ra = 1.25 + Math.sin(tt * 2) * 0.08; la = -0.35; hz = Math.sin(tt * 1.5) * 0.06; }
+  else if (wState === "wrong") { ra = 2.6; la = -2.6; hy = Math.sin(tt * 30) * 0.25; }
+  else { ra = 2.7 + Math.sin(tt * 10) * 0.25; la = -(2.7 + Math.sin(tt * 10 + 1) * 0.25); jump = Math.abs(Math.sin(tt * 7)) * 0.28; }
+  arms[1].rotation.z += (ra - arms[1].rotation.z) * Math.min(1, dt * 10); arms[0].rotation.z += (la - arms[0].rotation.z) * Math.min(1, dt * 10);
+  wb.position.y += ((reduce ? 0 : jump) + Math.sin(tt * 2) * 0.02 - wb.position.y) * Math.min(1, dt * 14); hg.rotation.y = reduce ? 0 : hy; hg.rotation.z = hz;
+  ex.position.y = 2.88 + Math.sin(tt * 4) * 0.06; ex.scale.setScalar(1 + Math.sin(tt * 8) * 0.07);
+  const worried = wState === "ask" || wState === "wrong";
+  mouth.visible = wState !== "wrong"; ohMouth.visible = wState === "wrong"; mouth.rotation.z = wState === "ask" ? 0 : Math.PI; mouth.position.y = wState === "ask" ? -0.23 : -0.17;
+  brows.forEach((b, i) => (b.rotation.z = worried ? (i ? -0.35 : 0.35) : 0)); sweat.visible = wState === "wrong";
+  // kaide: yavaş döner; yanlış cevapta hızla döner ve sarsılır
+  spinBoost = Math.max(0, spinBoost - dt * 1.1); turn.rotation.y += dt * (0.6 + spinBoost * 12);
+  turn.position.x = PX + (reduce ? 0 : Math.sin(tt * 55) * 0.06 * spinBoost);
+  ringT = Math.max(0, ringT - dt); pedRing.material.color.setHex(ringT > 0 ? 0x2f9e44 : spinBoost > 0.3 ? 0xe03131 : 0xe8590c);
+  if (swapT < 1) { swapT = Math.min(1, swapT + dt * 1.6); const e = swapT;
+    if (prev && prev !== cur) { const s = Math.max(0.001, 1 - e * 3); prev.g.scale.setScalar(s); if (s <= 0.001) prev.g.visible = false; }
+    const f = Math.min(1, Math.max(0, (e - 0.3) / 0.7)), back = 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2;
+    cur.g.scale.setScalar(Math.max(0.001, f === 0 ? 0.001 : back)); cur.g.position.y = (1 - f) * 1.4; if (swapT >= 1 && mode !== "start") SFX.thud(); }
+  if (cur) cur.tick(dt, tt);
+  if (mode !== "start") { hg.getWorldPosition(_v); _v.y += 0.5; _v.project(qCam); const r = bub.getBoundingClientRect();
+    const sx = (_v.x * 0.5 + 0.5) * innerWidth; bub.style.setProperty("--tail", Math.min(r.width - 30, Math.max(30, sx - r.left)) + "px"); }
+}
+showComp("gearbox"); swapT = 1; cur.g.scale.setScalar(1); cur.g.position.y = 0;
 // --- döngü ---
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 600 ? 55 : 45; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 600 ? 55 : 45; camera.updateProjectionMatrix(); qCam.aspect = w / h; qCam.updateProjectionMatrix(); layoutQ(); }
 addEventListener("resize", resize); resize();
 camera.position.set(13, 9, 17); controls.target.set(0, 6, 0); controls.update();
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t) => t * t * (3 - 2 * t); const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
+  if (mode !== "shop") { tickQuiz(dt, clock.elapsedTime); renderer.render(qScene, qCam); return; }
   stepUnits(dt);
   if (follow) { // sökülen parçayı yere inene kadar izle, sonra genel görünüme dön
     const us = UNITS[follow], b = new THREE.Box3(); us.forEach((u) => b.expandByObject(u.obj)); const c = b.getCenter(new THREE.Vector3());

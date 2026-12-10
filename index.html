@@ -153,17 +153,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 {
 const PARTS = [
-  { id:"blades", name:"Kanatlar", what:"Rüzgârdaki aerodinamik kuvvetle rotoru döndürür [1]. Kabuk, kiriş başlıkları ve yıldırım koruma sistemi içerir [5].", fault:"Çatlak, delaminasyon, hücum kenarı erozyonu; erozyon yıllık üretimi %5 ve üzeri düşürebilir [10]." },
-  { id:"hub", name:"Rotor göbeği", what:"Kanatlar ve göbek birlikte rotoru oluşturur [1]. Burun konisi göbeği örter.", fault:"Cıvata bağlantıları ve kanat bağlantıları düzenli kontrol edilir." },
-  { id:"pitch", name:"Pitch (hatve) rulmanları", what:"Kanat açısını değiştirerek rotor hızını kontrol eder [1].", fault:"Rulman hasarı kanadın açı ayarını bozar." },
-  { id:"shaft", name:"Ana mil ve ana rulman", what:"Rotorun yavaş (8–20 dev/dk), yüksek torklu dönüşünü taşır [1].", fault:"Ana rulmanlarda 20 yılda %30'a varan arıza oranları bildirilmiştir [4]." },
-  { id:"gearbox", name:"Dişli kutusu", what:"Rotor devrini jeneratörün ihtiyacına yükseltir; gezegen ve paralel eksenli kademelerden oluşur [3].", fault:"Hasarların %64'ü rulmanlarda, %25'i dişlilerde görülür [7]." },
-  { id:"brake", name:"Yüksek hız mili ve fren", what:"Dişli kutusundan çıkan hızlı dönüşle jeneratörü döndürür; fren naseldedir [1].", fault:"Titreşim ve sıcaklık izlenerek erken uyarı alınır [8]." },
-  { id:"generator", name:"Jeneratör", what:"Bakır sargılar manyetik alanda dönerek elektrik üretir [1]. Çıkış alçak gerilimdir (≤690 V) [3].", fault:"Rotor çubuğu kırılması, rulman arızası, gevşek bağlantılar; ısınma termografiyle görülür [8]." },
-  { id:"nacelle", name:"Nasel (gövde)", what:"Kulenin üstünde durur; dişli kutusu, miller, jeneratör ve freni barındırır [1].", fault:"Sökünce içindeki parçalar görünür." },
-  { id:"tower", name:"Kule", what:"Çelik borudan yapılır ve türbinin bütün yapısını taşır [1].", fault:"Yapısal kontroller ve bağlantı cıvataları izlenir." },
-  { id:"converter", name:"Konvertör ve kontrol", what:"Akımı şebeke frekansında alternatif akıma çevirir [3]; kontrolcü türbinin sinir sistemidir [1].", fault:"Gevşek veya kötü elektrik bağlantıları ısınmayla fark edilir [8]." },
-  { id:"transformer", name:"Transformatör", what:"Jeneratörün alçak gerilimini orta gerilime yükseltir; naselde veya kule dibinde olur [3].", fault:"Sıcaklık ve bağlantılar düzenli izlenir [8]." },
+  { id:"blades", name:"Kanatlar", what:"Rüzgârdaki aerodinamik kuvvetle rotoru döndürür. Kabuk, kiriş başlıkları ve yıldırım koruma sistemi içerir.", fault:"Çatlak, delaminasyon, hücum kenarı erozyonu; erozyon yıllık üretimi %5 ve üzeri düşürebilir." },
+  { id:"hub", name:"Rotor göbeği", what:"Kanatlar ve göbek birlikte rotoru oluşturur. Burun konisi göbeği örter.", fault:"Cıvata bağlantıları ve kanat bağlantıları düzenli kontrol edilir." },
+  { id:"pitch", name:"Pitch (hatve) rulmanları", what:"Kanat açısını değiştirerek rotor hızını kontrol eder.", fault:"Rulman hasarı kanadın açı ayarını bozar." },
+  { id:"shaft", name:"Ana mil ve ana rulman", what:"Rotorun yavaş (8–20 dev/dk), yüksek torklu dönüşünü taşır.", fault:"Ana rulmanlarda 20 yılda %30'a varan arıza oranları bildirilmiştir." },
+  { id:"gearbox", name:"Dişli kutusu", what:"Rotor devrini jeneratörün ihtiyacına yükseltir; gezegen ve paralel eksenli kademelerden oluşur.", fault:"Hasarların %64'ü rulmanlarda, %25'i dişlilerde görülür." },
+  { id:"brake", name:"Yüksek hız mili ve fren", what:"Dişli kutusundan çıkan hızlı dönüşle jeneratörü döndürür; fren naseldedir.", fault:"Titreşim ve sıcaklık izlenerek erken uyarı alınır." },
+  { id:"generator", name:"Jeneratör", what:"Bakır sargılar manyetik alanda dönerek elektrik üretir. Çıkış alçak gerilimdir (≤690 V).", fault:"Rotor çubuğu kırılması, rulman arızası, gevşek bağlantılar; ısınma termografiyle görülür." },
+  { id:"nacelle", name:"Nasel (gövde)", what:"Kulenin üstünde durur; dişli kutusu, miller, jeneratör ve freni barındırır.", fault:"Sökünce içindeki parçalar görünür." },
+  { id:"tower", name:"Kule", what:"Çelik borudan yapılır ve türbinin bütün yapısını taşır.", fault:"Yapısal kontroller ve bağlantı cıvataları izlenir." },
+  { id:"converter", name:"Konvertör ve kontrol", what:"Akımı şebeke frekansında alternatif akıma çevirir; kontrolcü türbinin sinir sistemidir.", fault:"Gevşek veya kötü elektrik bağlantıları ısınmayla fark edilir." },
+  { id:"transformer", name:"Transformatör", what:"Jeneratörün alçak gerilimini orta gerilime yükseltir; naselde veya kule dibinde olur.", fault:"Sıcaklık ve bağlantılar düzenli izlenir." },
 ];
 const canvas = document.getElementById("c");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -350,17 +350,17 @@ canvas.addEventListener("pointerup", (e) => {
   for (const h of hits) { let o = h.object; while (o && !o.userData.part) o = o.parent; if (o) { SFX.tick(); follow = null; select(o.userData.part); return; } }
 });
 // ================= ARIZA TESTİ =================
-// Bilgiler sunumdaki "Sık Karşılaşılan Arıza Türleri" tablosundan; numaralar kaynakçayla aynı.
+// Bilgiler sunumdaki "Sık Karşılaşılan Arıza Türleri" tablosundan; kaynaklar: [7], [8], [10], [11].
 const QS = [
-  { id: "gearbox", name: "Dişli kutusu", say: "Dişli kutumda dişli ve rulman hasarları çıktı!", ref: "[7]", ok: "Tasarımda öngörülenden yüksek yükler", okRef: "[11]",
+  { id: "gearbox", name: "Dişli kutusu", say: "Dişli kutumda dişli ve rulman hasarları çıktı!", ok: "Tasarımda öngörülenden yüksek yükler",
     bad: ["Kanada hücum kenarı koruması yapılması", "Kulenin çelik borudan yapılması", "SCADA ile veri toplanması"] },
-  { id: "bearing", name: "Rulmanlar", say: "Dişli kutusu hasarlarının %64'ü benim rulmanlarımda!", ref: "[7]", ok: "Yükler; yağlama ve filtreleme sorunları", okRef: "[7] [11]",
+  { id: "bearing", name: "Rulmanlar", say: "Dişli kutusu hasarlarının %64'ü benim rulmanlarımda!", ok: "Yükler; yağlama ve filtreleme sorunları",
     bad: ["Kanatların beyaza boyanması", "Transformatörün gerilimi yükseltmesi", "Drone ile muayene yapılması"] },
-  { id: "blade", name: "Kanatlar", say: "Kanatlarımda çatlak, delaminasyon ve erozyon var!", ref: "[10]", ok: "Yorulma, yağmur erozyonu, yıldırım", okRef: "[10]",
+  { id: "blade", name: "Kanatlar", say: "Kanatlarımda çatlak, delaminasyon ve erozyon var!", ok: "Yorulma, yağmur erozyonu, yıldırım",
     bad: ["Jeneratör sargılarının bakırdan yapılması", "Konvertörün frekansı ayarlaması", "Dişli kutusunun devri yükseltmesi"] },
-  { id: "generator", name: "Jeneratör", say: "Jeneratörümde rotor çubuğu kırıldı, rulman arızası var!", ref: "[8]", ok: "Aşırı ısınma, bağlantı sorunları", okRef: "[8]",
+  { id: "generator", name: "Jeneratör", say: "Jeneratörümde rotor çubuğu kırıldı, rulman arızası var!", ok: "Aşırı ısınma, bağlantı sorunları",
     bad: ["Kanat açısının (pitch) ayarlanması", "Kulenin yüksek olması", "Rüzgâr hızının ölçülmesi"] },
-  { id: "power", name: "Güç elektroniği", say: "Güç elektroniğimde gevşek ve kötü elektrik bağlantıları var!", ref: "[8]", ok: "Bağlantı noktalarında ısınma", okRef: "[8]",
+  { id: "power", name: "Güç elektroniği", say: "Güç elektroniğimde gevşek ve kötü elektrik bağlantıları var!", ok: "Bağlantı noktalarında ısınma",
     bad: ["Kanatlardaki yağmur erozyonu", "Ana milin yavaş dönmesi", "Burun konisinin göbeği örtmesi"] },
 ];
 const qScene = new THREE.Scene(); qScene.fog = new THREE.Fog(0xcfe6f7, 16, 42);
@@ -382,7 +382,8 @@ const WX = -1.05, PX = 1.15;
 const W = new THREE.Group(); W.position.x = WX; W.rotation.y = 0.32; qScene.add(W);
 const wb = new THREE.Group(); W.add(wb);
 const SHIRT = 0x3b7be0, SKIN = 0xe0a878, VEST = 0xcdf03a, NAVY = 0x1f2432;
-for (const sx of [-1, 1]) { add(new THREE.CapsuleGeometry(0.13, 0.42, 6, 12), NAVY, wb, [sx * 0.15, 0.42, 0]); add(box(0.26, 0.14, 0.38), 0x2b2f3a, wb, [sx * 0.15, 0.07, 0.07]); }
+const legs = [-1, 1].map((sx) => { const g = new THREE.Group(); g.position.set(sx * 0.15, 0.72, 0); wb.add(g);
+  add(new THREE.CapsuleGeometry(0.13, 0.42, 6, 12), NAVY, g, [0, -0.3, 0]); add(box(0.26, 0.14, 0.38), 0x2b2f3a, g, [0, -0.65, 0.07]); return g; });
 add(new THREE.CapsuleGeometry(0.385, 0.3, 8, 22), VEST, wb, [0, 1.07, 0]);
 add(box(0.16, 0.62, 0.08), SHIRT, wb, [0, 1.13, 0.35], [0, 0, 0], { outline: false });
 add(cyl(0.2, 0.22, 0.14, 20), SHIRT, wb, [0, 1.58, 0]);
@@ -454,7 +455,7 @@ function showQ(i) {
   qi = i; triedWrong = false; busy = false; const q = QS[i];
   $("qn").textContent = `Arıza ${i + 1}/${QS.length}`;
   [...$("dots").children].forEach((d, k) => (d.className = k < i ? "ok" : k === i ? "cur" : ""));
-  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>${q.say} <span class="ref">${q.ref}</span> Başlıca nedeni ne, ne yapmam lazım?`;
+  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>${q.say} Başlıca nedeni ne, ne yapmam lazım?`;
   const list = [{ t: q.ok, ok: true }, ...q.bad.map((t) => ({ t, ok: false }))].sort(() => Math.random() - 0.5);
   optsEl.innerHTML = list.map((o, k) => `<button data-ok="${o.ok ? 1 : 0}"><b>${"ABCD"[k]}</b><span>${o.t}</span></button>`).join("");
   wState = "ask"; ex.visible = true; showComp(q.id); requestAnimationFrame(layoutQ);
@@ -466,7 +467,7 @@ optsEl.addEventListener("click", (e) => {
   if (b.dataset.ok !== "1") { b.classList.add("bad"); b.disabled = true; triedWrong = true; toast("Yanlış!", "bad"); SFX.buzz(); shakeScreen(); wState = "wrong"; wTimer = 1.0; spinBoost = 1; return; }
   busy = true; b.classList.add("good"); optsEl.querySelectorAll("button").forEach((x) => (x.disabled = true)); if (!triedWrong) firstTry++;
   const q = QS[qi]; toast("Doğru!", "good"); SFX.ding(); wState = "right"; ex.visible = false; ringT = 1.6;
-  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>Evet! Başlıca neden: ${q.ok} <span class="ref">${q.okRef}</span> Hemen çözelim!`;
+  bub.innerHTML = `<span class="who">Teknisyen · ${q.name}</span>Evet! Başlıca neden: ${q.ok} Hemen çözelim!`;
   $("dots").children[qi].className = "ok";
   setTimeout(() => (qi + 1 < QS.length ? showQ(qi + 1) : win()), 1900);
 });
@@ -482,10 +483,38 @@ function win() {
   $("score").textContent = `${QS.length} arızanın ${firstTry} tanesini ilk denemede bildin.`;
   SFX.applause(); if (!reduce) { confetti(); setTimeout(confetti, 1300); }
 }
-function goShop() { const f = $("fade"); f.classList.add("on"); setTimeout(() => { setMode("shop"); overview(); f.classList.remove("on"); }, 460); }
+function goShop() { const f = $("fade"); f.classList.add("on"); setTimeout(() => { setMode("shop"); toIsland(); overview(); f.classList.remove("on"); }, 460); }
 $("go").onclick = () => { ac(); SFX.tick(); firstTry = 0; setMode("quiz"); showQ(0); };
 $("skip").onclick = () => { ac(); SFX.tick(); goShop(); };
 $("toShop").onclick = () => { SFX.tick(); goShop(); };
+// --- atölye: teknisyen adada türbinin çevresinde dolaşır (söküm alanına ve ağaçlara girmez) ---
+const path = new THREE.CatmullRomCurve3([[5.6, 3.6], [8.6, -1.6], [4.6, -6.6], [-0.8, -7.6], [-5.6, -4.2], [-7, 1.4], [-5.2, 5.2], [0, 5.4]].map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
+const pathLen = path.getLength(), STOPS = [0.07, 0.4, 0.72];
+let walkU = 0.1, pauseT = 0, nextStop = 1, onIsland = false;
+function toIsland() {
+  if (onIsland) return; onIsland = true; scene.add(W); W.scale.setScalar(0.62); ex.visible = false; sweat.visible = false;
+  mouth.visible = true; ohMouth.visible = false; mouth.rotation.z = Math.PI; mouth.position.y = -0.17; brows.forEach((b) => (b.rotation.z = 0)); hg.rotation.set(0, 0, 0);
+  W.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+}
+const _wp = new THREE.Vector3(), _tg = new THREE.Vector3();
+function tickWalker(dt, tt) {
+  if (!onIsland) return;
+  let walking = true;
+  if (pauseT > 0) { pauseT -= dt; walking = false; }
+  else { const prevU = walkU; walkU = (walkU + (dt * 1.6) / pathLen) % 1; const s = STOPS[nextStop];
+    if ((prevU < s && walkU >= s) || (prevU > walkU && s < walkU)) { pauseT = 2.6; nextStop = (nextStop + 1) % STOPS.length; } }
+  path.getPointAt(walkU, _wp); W.position.set(_wp.x, 0, _wp.z);
+  let yaw;
+  if (walking) { path.getTangentAt(walkU, _tg); yaw = Math.atan2(_tg.x, _tg.z); }
+  else yaw = Math.atan2(-_wp.x, -_wp.z); // durunca türbine dönüp el sallar
+  let dy = yaw - W.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); W.rotation.y += dy * Math.min(1, dt * 6);
+  const ph = tt * 8.5, sw = walking && !reduce ? 0.55 : 0;
+  legs[0].rotation.x = Math.sin(ph) * sw; legs[1].rotation.x = -Math.sin(ph) * sw;
+  arms[0].rotation.x = -Math.sin(ph) * sw * 0.8; arms[0].rotation.z += (-0.2 - arms[0].rotation.z) * Math.min(1, dt * 8);
+  if (walking) { arms[1].rotation.x = Math.sin(ph) * sw * 0.8; arms[1].rotation.z += (0.2 - arms[1].rotation.z) * Math.min(1, dt * 8); }
+  else { arms[1].rotation.x *= 0.85; arms[1].rotation.z += (2.5 + Math.sin(tt * 7) * 0.35 - arms[1].rotation.z) * Math.min(1, dt * 8); }
+  wb.position.y = walking && !reduce ? Math.abs(Math.sin(ph)) * 0.06 : 0;
+}
 // kamera: içerik balon ile şıklar arasındaki boşluğa sığar
 const qGoal = { pos: new THREE.Vector3(0.1, 1.7, 9), tgt: new THREE.Vector3(0.1, 1.5, 0) }, qLook = new THREE.Vector3(0.1, 1.5, 0); let qInit = false;
 function layoutQ() {
@@ -535,7 +564,7 @@ const ease = (t) => t * t * (3 - 2 * t); const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   if (mode !== "shop") { tickQuiz(dt, clock.elapsedTime); renderer.render(qScene, qCam); return; }
-  stepUnits(dt);
+  stepUnits(dt); tickWalker(dt, clock.elapsedTime);
   if (follow) { // sökülen parçayı yere inene kadar izle, sonra genel görünüme dön
     const us = UNITS[follow], b = new THREE.Box3(); us.forEach((u) => b.expandByObject(u.obj)); const c = b.getCenter(new THREE.Vector3());
     const d = Math.min(16, Math.max(7, us[0].size * 1.5 + 4)), dir = camera.position.clone().sub(controls.target).normalize();
